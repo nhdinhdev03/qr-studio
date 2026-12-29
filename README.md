@@ -1,158 +1,162 @@
-# QR Studio — Trình tạo mã QR 100% Client-side
+# QR Studio — 100% Client-Side QR Code Generator
 
-![React](https://img.shields.io/badge/React-18.2.0-61DAFB?style=flat-square&logo=react&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-4.4.5-646CFF?style=flat-square&logo=vite&logoColor=white)
-![qrcode](https://img.shields.io/badge/qrcode-1.5.3-0F766E?style=flat-square)
-![ESLint](https://img.shields.io/badge/ESLint-8.45.0-4B32C3?style=flat-square&logo=eslint&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
-![Client-Side](https://img.shields.io/badge/Architecture-100%25_Client--Side-0F172A?style=flat-square)
+<p align="left">
+  <img src="https://img.shields.io/badge/React-18.2.0-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18.2.0" />
+  <img src="https://img.shields.io/badge/Vite-4.4.5-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 4.4.5" />
+  <img src="https://img.shields.io/badge/qrcode-1.5.3-0F766E?style=flat-square" alt="qrcode 1.5.3" />
+  <img src="https://img.shields.io/badge/ESLint-8.45.0-4B32C3?style=flat-square&logo=eslint&logoColor=white" alt="ESLint 8.45.0" />
+  <img src="https://img.shields.io/badge/Architecture-100%25%20Client--Side-0F172A?style=flat-square" alt="100% Client-Side" />
+  <img src="https://img.shields.io/badge/License-MIT-10B981?style=flat-square" alt="License: MIT" />
+</p>
 
-**QR Studio** (tên hiển thị: *QR Studio — Pro Max QR Code Generator*) là ứng dụng web tạo và tùy biến mã QR hoạt động **100% ở phía trình duyệt (client-side)** bằng React và Vite. Ứng dụng hỗ trợ 7 định dạng dữ liệu, tùy biến hình học module và góc định vị (finder eyes), chèn logo/sticker trung tâm, kiểm tra độ tương phản quét theo thời gian thực, và xuất ảnh **PNG độ phân giải cao** lẫn **SVG vector**.
+**QR Studio** (*QR Studio — Pro Max QR Code Generator*) is a **100% browser-based** QR code generator and customizer built with **React** and **Vite**. It supports 7 structured data formats, customizable module and finder-eye geometry, center logo/sticker overlays, live scan-contrast telemetry, bilingual EN/VI UI, Light/Dark mode, and high-resolution **PNG** and **vector SVG** export.
+
+- **Repository:** [nhdinhdev03/qr-studio](https://github.com/nhdinhdev03/qr-studio)
 
 > [!IMPORTANT]
-> **Lưu ý quan trọng về tên gọi cũ:** Mặc dù repository trước đây có tên `AI_QR_CODE` (và `package.json` còn giữ tên `ai-qr-code-generator`, thư mục `design-system/ai-qr-studio/`), **dự án hoàn toàn KHÔNG tích hợp bất kỳ AI API, mô hình AI hay backend server nào**. Mọi thao tác mã hóa, dựng Canvas/SVG, kiểm tra độ tương phản và lưu lịch sử đều chạy cục bộ trên trình duyệt người dùng.
+> **Note on legacy naming:** Although this repository was previously named `AI_QR_CODE` (and `package.json` retains `ai-qr-code-generator` alongside `design-system/ai-qr-studio/`), **this project does not integrate any AI API, AI model, or backend server.** All QR encoding, Canvas/SVG rendering, contrast analysis, and history storage run locally in the browser.
 
 ---
 
-## Mục lục
+## Table of Contents
 
-- [Tính năng nổi bật](#tính-năng-nổi-bật)
+- [Key Features](#key-features)
 - [Tech Stack](#tech-stack)
-- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
-- [Yêu cầu hệ thống & Cài đặt nhanh](#yêu-cầu-hệ-thống--cài-đặt-nhanh)
-- [Biến môi trường](#biến-môi-trường)
-- [Scripts & Kiểm tra chất lượng mã nguồn](#scripts--kiểm-tra-chất-lượng-mã-nguồn)
-- [Tối ưu hóa & Hệ thống thiết kế](#tối-ưu-hóa--hệ-thống-thiết-kế)
-- [Ghi chú & Giới hạn đã biết](#ghi-chú--giới-hạn-đã-biết)
-- [Tác giả](#tác-giả)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
+- [Scripts & Code Quality](#scripts--code-quality)
+- [Design System & Performance](#design-system--performance)
+- [Notes & Known Limitations](#notes--known-limitations)
+- [Author](#author)
 
 ---
 
-## Tính năng nổi bật
+## Key Features
 
-### 1. Nội dung & Định dạng dữ liệu (`ContentTypeTabs.jsx`, `ContentForm.jsx`, `qrValidation.js`)
-- Hỗ trợ **7 định dạng QR có cấu trúc** (điều hướng tab bằng bàn phím theo chuẩn WAI-ARIA `ArrowLeft`/`ArrowRight`/`Home`/`End`):
-  - **URL**: tự động thêm tiền tố `https://` nếu người dùng bỏ qua.
-  - **Text**: văn bản tự do hoặc payload tùy chỉnh (giới hạn `MAX_QR_LENGTH = 2000` ký tự).
-  - **WiFi**: hỗ trợ `WPA`, `WEP`, `nopass` (mạng mở), cờ mạng ẩn (`H:true;`) và escape ký tự đặc biệt.
-  - **Email**: tạo URI `mailto:` kèm `subject` và `body`.
-  - **Phone**: tạo URI `tel:`.
-  - **SMS**: tạo URI `sms:<number>:<message>`.
-  - **Location**: tạo URI `geo:<lat>,<lng>`.
-- Tích hợp **mẫu nhanh (quick templates)**, dán nhanh từ clipboard (`Paste`), xóa nhanh nội dung đang nhập và hiển thị chuỗi payload đã mã hóa.
+### 1. Structured Content & Data Formats (`ContentTypeTabs.jsx`, `ContentForm.jsx`, `qrValidation.js`)
+- Supports **7 structured QR payload formats** with WAI-ARIA keyboard tab navigation (`ArrowLeft` / `ArrowRight` / `Home` / `End`):
+  - **URL:** automatically prepends `https://` when omitted.
+  - **Text:** free-form text or custom payloads (up to `MAX_QR_LENGTH = 2000` characters).
+  - **WiFi:** supports `WPA`, `WEP`, and `nopass` (open networks), hidden network flag (`H:true;`), and special-character escaping.
+  - **Email:** generates `mailto:` URIs with optional `subject` and `body`.
+  - **Phone:** generates `tel:` URIs.
+  - **SMS:** generates `sms:<number>:<message>` URIs.
+  - **Location:** generates `geo:<lat>,<lng>` URIs.
+- Includes **quick templates**, one-click **Paste** from clipboard, quick clear, and a live preview of the encoded payload string.
 
-### 2. Tùy biến giao diện & hình học QR (`StyleCustomizer.jsx`, `FrameAdvancedPanel.jsx`, `qrRenderer.js`)
-- **6 bộ màu mẫu (presets)**: *Swiss Noir*, *Studio Teal*, *Deep Indigo*, *Forest Pine*, *Warm Terracotta*, *Obsidian Dark*.
-- Tùy chỉnh màu tiền cảnh/nền qua color picker hoặc mã HEX (hỗ trợ cả dạng 3 và 6 ký tự) kèm nút **hoán đổi màu (swap)**.
-- **4 kiểu module dữ liệu (`dotStyle`)**: `square` (Classic), `rounded`, `dots`, `diamond`.
-- **3 kiểu mắt định vị (`eyeStyle`)**: `square` (Sharp), `rounded`, `circle`.
-- **4 mức sửa lỗi (Error Correction Level)**: `L` (7%), `M` (15%), `Q` (25%), `H` (30% — mặc định và khuyến nghị khi chèn logo).
-- Thanh trượt **Quiet Zone Margin**: từ `1` đến `6` (mặc định `2`).
-- **Khung chú thích bên dưới (Bottom Caption Frame)**: bật/tắt nhãn dạng pill tối đa 28 ký tự (mặc định `SCAN ME`) kèm 6 gợi ý nhanh (`SCAN ME`, `VISIT WEBSITE`, `FREE WIFI`, `VIEW MENU`, `CONTACT US`, `PAY HERE`).
+### 2. Visual & Geometric Customization (`StyleCustomizer.jsx`, `FrameAdvancedPanel.jsx`, `qrRenderer.js`)
+- **6 curated color presets:** *Swiss Noir*, *Studio Teal*, *Deep Indigo*, *Forest Pine*, *Warm Terracotta*, and *Obsidian Dark*.
+- Foreground and background customization via native color picker or HEX input (3- or 6-character format) with a one-click **swap colors** action.
+- **4 data module styles (`dotStyle`):** `square` (Classic), `rounded`, `dots`, and `diamond`.
+- **3 finder-eye styles (`eyeStyle`):** `square` (Sharp), `rounded`, and `circle`.
+- **4 error correction levels (ECC):** `L` (7%), `M` (15%), `Q` (25%), and `H` (30% — default and recommended when embedding a logo).
+- **Quiet Zone Margin slider:** adjustable from `1` to `6` (default `2`).
+- **Bottom Caption Frame:** optional pill-style label up to 28 characters (default `SCAN ME`) with 6 quick presets (`SCAN ME`, `VISIT WEBSITE`, `FREE WIFI`, `VIEW MENU`, `CONTACT US`, `PAY HERE`).
 
-### 3. Chèn Logo & Sticker trung tâm (`LogoStudio.jsx`, `memeCollection.js`, `imageLoader.js`)
-- **31 sticker có sẵn** trong `src/img/` (chế độ hiển thị gọn 14 ảnh ban đầu, mở rộng xem đủ 31, có nút chọn ngẫu nhiên `Randomize`).
-- **Tải ảnh từ máy tính** (hỗ trợ kéo-thả, kiểm tra định dạng `image/*`, giới hạn `5 MB`, đọc qua `FileReader`).
-- **Tải ảnh từ URL ngoài** (thử tải trực tiếp với `crossOrigin = "anonymous"` và fallback qua CORS proxy `https://api.allorigins.win/raw?url=...`, timeout 8 giây và kiểm tra MIME `image/*`).
-- Tùy chỉnh **tỉ lệ logo** (`0.14`–`0.28`, mặc định `0.22`), **mặt nạ cắt** (`circle` / `rounded`) và **vòng halo trống (Clean Quiet Halo)** giúp không bị chấm QR đè sát sau logo.
-- Tự động nâng mức sửa lỗi lên `H` khi người dùng chèn logo (nếu đang ở mức `L` hoặc `M`).
+### 3. Center Logo & Sticker Studio (`LogoStudio.jsx`, `memeCollection.js`, `imageLoader.js`)
+- **31 bundled stickers** in `src/img/` (compact initial view of 14 items with expand-all toggle and `Randomize` button).
+- **Local image upload:** drag-and-drop or file picker (`image/*`, `5 MB` limit, read via `FileReader`).
+- **External image URL loader:** attempts direct load with `crossOrigin = "anonymous"`, falls back to `https://api.allorigins.win/raw?url=...` with an 8-second timeout and `image/*` MIME validation.
+- Adjustable **logo scale** (`0.14`–`0.28`, default `0.22`), **mask shape** (`circle` / `rounded`), and **Clean Quiet Halo** to keep data modules clear of the logo.
+- Automatically upgrades ECC to `H` when adding a logo if currently set to `L` or `M`.
 
-### 4. Kiểm tra khả năng quét, Xuất file & Lịch sử cục bộ (`QRPreviewStage.jsx`, `ScanZoomModal.jsx`, `storage.js`)
-- **Phân tích khả năng quét trực tiếp (`evaluateScannability`)**:
-  - Tính tỉ lệ tương phản dựa trên độ sáng tương đối (`getContrastRatio`).
-  - Cảnh báo khi tương phản `< 3.0:1` (`poor`), `< 4.5:1` hoặc **đảo màu** (foreground sáng hơn background — `warning`), hoặc khi chèn logo kèm ECC `L`/`M` (kèm nút nâng nhanh lên `H`).
-- Hiển thị thông số telemetry: loại nội dung nhận diện được, tỉ lệ tương phản và kích thước ma trận QR (ví dụ `29×29`).
-- **Xuất ảnh PNG độ phân giải cao**: `512px` (Web), `1024px` (HD), `2048px` (Print) qua offscreen canvas. Trên in-app browser (Facebook, Instagram, TikTok, Zalo, Messenger, MoMo, VNPay, LINE, WeChat), ứng dụng ưu tiên `navigator.share` trước khi fallback sang thẻ `<a>` tải xuống.
-- **Xuất SVG vector độc lập** (nhúng logo dạng data URL và caption frame nếu bật).
-- **Sao chép ảnh PNG vào clipboard** (`ClipboardItem`), sao chép chuỗi payload, và mở **chế độ phóng to kiểm tra quét (`ScanZoomModal`)**.
-- **Lịch sử gần đây**: lưu trong `localStorage` với khóa `ai_qr_studio_history_v1` (tối đa `8` mục, tự chống trùng lặp), cho phép khôi phục cấu hình, xóa từng mục hoặc xóa toàn bộ.
-- **Đa ngôn ngữ & Giao diện**: song ngữ **Tiếng Việt (`vi`) / Tiếng Anh (`en`)** và chế độ **Light / Dark** (tự nhận diện theo trình duyệt và lưu vào `localStorage`).
+### 4. Scannability Check, Export & Local History (`QRPreviewStage.jsx`, `ScanZoomModal.jsx`, `storage.js`)
+- **Live Scannability Analyzer (`evaluateScannability`):**
+  - Calculates relative-luminance contrast ratio (`getContrastRatio`).
+  - Flags contrast `< 3.0:1` (`poor`), `< 4.5:1` or **inverted colors** (foreground lighter than background — `warning`), and logo usage with ECC `L`/`M` (with a one-click fix to `H`).
+- Displays live telemetry: detected content type, contrast ratio, and QR matrix dimensions (e.g., `29x29`).
+- **High-resolution PNG export:** `512px` (Web), `1024px` (HD), and `2048px` (Print) via offscreen Canvas. Inside mobile in-app browsers (Facebook, Instagram, TikTok, Zalo, Messenger, MoMo, VNPay, LINE, WeChat), prefers `navigator.share` before falling back to `<a download>`.
+- **Standalone vector SVG export** (embeds logo data URL and caption frame when enabled).
+- **Copy PNG to clipboard** (`ClipboardItem`), copy raw payload string, and open **Scan Zoom Modal** (`ScanZoomModal`) for quick phone testing.
+- **Recent History:** persisted in `localStorage` under `ai_qr_studio_history_v1` (up to `8` deduplicated items) with restore, per-item delete, and clear-all controls.
+- **Bilingual & Theme Support:** English (`en`) / Vietnamese (`vi`) toggle and Light / Dark mode (auto-detected from system preferences and persisted to `localStorage`).
 
 ---
 
 ## Tech Stack
 
-| Thành phần | Công nghệ / Thư viện | Phiên bản (`package.json`) | Ghi chú |
-| --- | --- | --- | --- |
-| UI Framework | React / React DOM | `^18.2.0` | Functional components, Hooks, Context API |
-| Build Tool | Vite | `^4.4.5` | `@vitejs/plugin-react` `^4.0.3` |
-| QR Engine | `qrcode` | `^1.5.3` | Tạo ma trận QR (`QRCode.create`), dựng Canvas & SVG tùy biến |
-| Icons | `lucide-react` | `^0.263.1` | Hệ thống icon SVG nét mảnh thống nhất |
-| Styling | CSS Custom Properties | Built-in | Design tokens (`src/styles/tokens.css`), Light/Dark theme |
-| Fonts | `Be Vietnam Pro`, `JetBrains Mono` | Google Fonts | Tải trong `index.html` |
-| Linting | ESLint | `^8.45.0` | Kèm `eslint-plugin-react`, `react-hooks`, `react-refresh` |
-| Dependencies khác | `file-saver` | `^2.0.5` | Có khai báo trong `package.json` (xem mục giới hạn) |
+| Layer | Technology / Package | Version (`package.json`) | Notes |
+| :--- | :--- | :--- | :--- |
+| **UI Framework** | React / React DOM | `^18.2.0` | Functional components, Hooks, Context API |
+| **Build Tool** | Vite | `^4.4.5` | `@vitejs/plugin-react` `^4.0.3` |
+| **QR Engine** | `qrcode` | `^1.5.3` | Matrix generation (`QRCode.create`), custom Canvas & SVG renderers |
+| **Icons** | `lucide-react` | `^0.263.1` | Consistent crisp SVG icons |
+| **Styling** | CSS Custom Properties | Built-in | Semantic tokens (`src/styles/tokens.css`), Light/Dark themes |
+| **Typography** | `Be Vietnam Pro`, `JetBrains Mono` | Google Fonts | Loaded via `index.html` |
+| **Linting** | ESLint | `^8.45.0` | With `react`, `react-hooks`, and `react-refresh` plugins |
+| **Other Dependencies** | `file-saver` | `^2.0.5` | Declared in `package.json` (currently unused; see limitations) |
 
 ---
 
-## Cấu trúc thư mục
+## Project Structure
 
 ```text
 qr-studio/
 ├── design-system/
 │   └── ai-qr-studio/
-│       ├── MASTER.md                 # Đặc tả thiết kế Bento Grid, color tokens WCAG & interaction contract
-│       └── tokens.css                # Token màu sắc / khoảng cách gốc của design system
+│       ├── MASTER.md                 # Bento Grid spec, WCAG color tokens & interaction contract
+│       └── tokens.css                # Source design system tokens
 ├── src/
 │   ├── assets/
-│   │   └── memeCollection.js         # Danh sách 31 sticker tích hợp sẵn + hàm pickRandomSticker
+│   │   └── memeCollection.js         # 31 bundled sticker registry + pickRandomSticker helper
 │   ├── components/
-│   │   ├── ContentForm.jsx           # Form nhập liệu cho 7 định dạng + templates + Paste/Clear
-│   │   ├── ContentTypeTabs.jsx       # Thanh chuyển tab loại nội dung chuẩn WAI-ARIA
-│   │   ├── FrameAdvancedPanel.jsx    # Bật/tắt khung chú thích, mức sửa lỗi ECC (L/M/Q/H), quiet zone
-│   │   ├── Header.jsx                # Thanh tiêu đề, nút chuyển Light/Dark và EN/VI
-│   │   ├── LogoStudio.jsx            # Chọn sticker, kéo-thả upload ảnh, tải từ URL, shape & halo
-│   │   ├── MobilePreviewBar.jsx      # Thanh xem trước dính (sticky) trên màn hình <= 1024px
-│   │   ├── QRCodeGenerator.jsx       # State & orchestration chính của ứng dụng
-│   │   ├── QrPatternIcons.jsx        # SVG minh họa thu nhỏ cho kiểu module & mắt định vị
-│   │   ├── QRPreviewStage.jsx        # Khung xem trước trực tiếp, telemetry, xuất PNG/SVG/clipboard
-│   │   ├── RecentHistory.jsx         # Danh sách lịch sử xuất QR lưu trên localStorage
-│   │   ├── ScanZoomModal.jsx         # Modal phóng to để quét thử bằng điện thoại
-│   │   ├── StyleCustomizer.jsx       # Color presets, color picker, HEX input, swap & pattern picker
-│   │   └── ToastContainer.jsx        # Vùng thông báo toast (aria-live="polite")
+│   │   ├── ContentForm.jsx           # Input forms for 7 payload types + templates + Paste/Clear
+│   │   ├── ContentTypeTabs.jsx       # WAI-ARIA keyboard-accessible content-type tabs
+│   │   ├── FrameAdvancedPanel.jsx    # Caption frame, ECC (L/M/Q/H), and quiet zone controls
+│   │   ├── Header.jsx                # Header bar with Light/Dark and EN/VI toggles
+│   │   ├── LogoStudio.jsx            # Sticker picker, drag-drop upload, URL loader, mask & halo
+│   │   ├── MobilePreviewBar.jsx      # Sticky preview bar for viewports <= 1024px
+│   │   ├── QRCodeGenerator.jsx       # Primary state & orchestration container
+│   │   ├── QrPatternIcons.jsx        # Miniature SVG previews for dot & finder-eye patterns
+│   │   ├── QRPreviewStage.jsx        # Live preview, telemetry, PNG/SVG/clipboard export
+│   │   ├── RecentHistory.jsx         # localStorage-backed recent export list
+│   │   ├── ScanZoomModal.jsx         # Enlarged modal for phone scan testing
+│   │   ├── StyleCustomizer.jsx       # Color presets, picker, HEX input, swap & pattern picker
+│   │   └── ToastContainer.jsx        # Accessible toast region (aria-live="polite")
 │   ├── contexts/
-│   │   └── ThemeContext.jsx          # Quản lý theme (light/dark) và ngôn ngữ (en/vi)
-│   ├── img/                          # 31 ảnh PNG sticker đóng gói sẵn
+│   │   └── ThemeContext.jsx          # Theme (light/dark) and language (en/vi) state
+│   ├── img/                          # 31 bundled PNG sticker assets
 │   ├── styles/
-│   │   └── tokens.css                # CSS custom properties sử dụng trực tiếp trong app
+│   │   └── tokens.css                # Active CSS custom properties
 │   ├── utils/
-│   │   ├── imageLoader.js            # Nhận diện in-app browser, đọc file upload, tải URL ảnh (+ CORS fallback)
-│   │   ├── qrRenderer.js             # Engine dựng Canvas (có logo/halo/frame) & SVG vector
-│   │   ├── qrValidation.js           # Builder payload, kiểm tra hợp lệ, tính contrast & scannability
-│   │   ├── storage.js                # CRUD lịch sử QR trên localStorage (tối đa 8 mục)
-│   │   └── translations.js           # Từ điển song ngữ Anh – Việt
-│   ├── App.jsx                       # Root layout với ThemeProvider & skip-link
-│   ├── index.css                     # Stylesheet toàn cục & responsive layout
-│   └── main.jsx                      # Điểm khởi chạy React
-├── index.html                        # HTML shell, favicon SVG inline, script chống chớp theme
-├── package.json                      # Scripts và dependencies
-├── PERFORMANCE_OPTIMIZATIONS.md      # Tài liệu ghi chép các tối ưu hóa UI/CSS/mobile
-└── vite.config.js                    # Cấu hình Vite (dev: 5173, preview: 4173, build: dist)
+│   │   ├── imageLoader.js            # In-app browser detection, file reader, URL loader (+ CORS fallback)
+│   │   ├── qrRenderer.js             # Custom Canvas (logo/halo/frame) & vector SVG renderer
+│   │   ├── qrValidation.js           # Payload builders, validation, contrast & scannability engine
+│   │   ├── storage.js                # localStorage history CRUD (max 8 entries)
+│   │   └── translations.js           # EN / VI translation dictionary
+│   ├── App.jsx                       # Root layout with ThemeProvider & skip link
+│   ├── index.css                     # Global stylesheet & responsive rules
+│   └── main.jsx                      # React entry point
+├── index.html                        # HTML shell, inline SVG favicon, no-flash theme script
+├── package.json                      # Scripts & dependencies
+├── PERFORMANCE_OPTIMIZATIONS.md      # UI, CSS, and mobile performance notes
+└── vite.config.js                    # Vite config (dev: 5173, preview: 4173, build: dist)
 ```
 
 ---
 
-## Yêu cầu hệ thống & Cài đặt nhanh
+## Getting Started
 
-### Yêu cầu
-- **Node.js** `>= 16` (khuyến nghị `18` hoặc `20+` tương thích Vite 4)
-- **npm** đi kèm Node.js
+### Prerequisites
+- **Node.js** `>= 16` (`18` or `20+` recommended for Vite 4)
+- **npm** (bundled with Node.js)
 
-### Các bước chạy cục bộ
+### Run Locally
 
 ```bash
-# 1. Clone repository
+# 1. Clone the repository
 git clone https://github.com/nhdinhdev03/qr-studio.git
 cd qr-studio
 
-# 2. Cài đặt dependencies
+# 2. Install dependencies
 npm install
 
-# 3. Chạy server phát triển (mặc định mở tại http://localhost:5173)
+# 3. Start the dev server (defaults to http://localhost:5173)
 npm run dev
 ```
 
-Để build bản production và xem trước cục bộ:
+Build and preview the production bundle:
 
 ```bash
 npm run build
@@ -161,46 +165,46 @@ npm run preview
 
 ---
 
-## Biến môi trường
+## Environment Variables
 
-Ứng dụng hoạt động **100% client-side** và **không yêu cầu bất kỳ biến môi trường hay API key nào**.
+This application is **100% client-side** and requires **no environment variables or API keys**.
 
 ---
 
-## Scripts & Kiểm tra chất lượng mã nguồn
+## Scripts & Code Quality
 
-Các lệnh được định nghĩa trong `package.json`:
+Defined in `package.json`:
 
-| Lệnh | Mô tả |
-| --- | --- |
-| `npm run dev` | Khởi chạy Vite dev server tại cổng `5173` (`host: true`, tự mở trình duyệt) |
-| `npm run build` | Đóng gói bản production vào thư mục `dist/` |
-| `npm run preview` | Chạy server xem trước thư mục `dist/` tại cổng `4173` |
-| `npm run lint` | Chạy ESLint kiểm tra `js`/`jsx` với cờ `--report-unused-disable-directives --max-warnings 0` |
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Starts Vite dev server on port `5173` (`host: true`, auto-opens browser) |
+| `npm run build` | Builds the production bundle into `dist/` |
+| `npm run preview` | Serves `dist/` locally on port `4173` |
+| `npm run lint` | Runs ESLint on `js`/`jsx` with `--report-unused-disable-directives --max-warnings 0` |
 
 > [!NOTE]
-> Dự án hiện **chưa có bộ unit test / E2E test tự động** (không có Vitest/Jest/Playwright trong `package.json`).
+> No automated unit or E2E test suite (Vitest/Jest/Playwright) is currently configured in `package.json`.
 
 ---
 
-## Tối ưu hóa & Hệ thống thiết kế
+## Design System & Performance
 
-- **`PERFORMANCE_OPTIMIZATIONS.md`**: ghi nhận các tối ưu GPU (`transform: translateZ(0)`, `will-change`), transition theo easing curve, touch target `>= 44px` trên mobile, CSS containment, hỗ trợ `prefers-reduced-motion` / `prefers-contrast: high` / `prefers-color-scheme: dark`, và memoization trong React.
-- **`design-system/ai-qr-studio/MASTER.md`**: mô tả hệ thống thiết kế Bento Box Grid kết hợp Swiss Minimalism, bảng màu semantic tokens (Light *Swiss Studio Paper* & Dark *Studio Obsidian*), tỷ lệ tương phản WCAG AA+, typography `Be Vietnam Pro` + `JetBrains Mono` và các quy ước accessibility.
-
----
-
-## Ghi chú & Giới hạn đã biết
-
-- **Không có AI thực sự**: Tên repository cũ là `AI_QR_CODE` (và một số tên file/package nội bộ vẫn còn tiền tố `ai-`), nhưng ứng dụng hoàn toàn không gọi API AI hay mô hình tạo ảnh nghệ thuật QR bằng AI.
-- **CORS khi tải logo từ URL ngoài**: Nếu máy chủ ảnh bên thứ ba chặn CORS, `imageLoader.js` sẽ fallback qua proxy công khai `https://api.allorigins.win/raw?url=...` (có timeout 8 giây). Trong môi trường không có internet hoặc proxy bị chặn/giới hạn tần suất, việc tải logo từ URL có thể thất bại; tải file ảnh cục bộ vẫn hoạt động bình thường.
-- **Font chữ**: Google Fonts (`Be Vietnam Pro`, `JetBrains Mono`) được nạp từ CDN trong `index.html`; khi offline trình duyệt sẽ fallback về font hệ thống.
-- **Thư viện chưa dùng**: `file-saver` (`^2.0.5`) được khai báo trong `package.json` nhưng hiện không được import trong `src/` (việc tải xuống dùng `Blob` / data URL với thẻ `<a>` và `navigator.share`).
-- **Hạn chế của `localStorage`**: Lịch sử tối đa 8 mục được lưu cục bộ trên trình duyệt hiện tại và **không lưu lại dữ liệu ảnh logo** (chỉ lưu nội dung, màu sắc, kiểu dot/eye, mức ECC, margin và frame).
-- **Quét thử in-app browser / clipboard**: Chức năng dán/sao chép clipboard yêu cầu ngữ cảnh bảo mật (`https://` hoặc `localhost`) và quyền trình duyệt hỗ trợ `ClipboardItem`.
+- **`PERFORMANCE_OPTIMIZATIONS.md`:** Documents GPU compositing (`transform: translateZ(0)`, `will-change`), easing curves, `>= 44px` mobile touch targets, CSS containment, `prefers-reduced-motion` / `prefers-contrast: high` / `prefers-color-scheme: dark` media queries, and React memoization.
+- **`design-system/ai-qr-studio/MASTER.md`:** Defines the Swiss Minimalism + Bento Grid layout, semantic color tokens (Light *Swiss Studio Paper* & Dark *Studio Obsidian*), WCAG AA+ contrast ratios, `Be Vietnam Pro` + `JetBrains Mono` typography, and accessibility conventions.
 
 ---
 
-## Tác giả
+## Notes & Known Limitations
 
-**Nguyễn Hoàng Dinh** — [@nhdinhdev03](https://github.com/nhdinhdev03)
+- **No AI features:** Despite legacy `AI_QR_CODE` / `ai-` identifiers in internal naming, no AI APIs or generative QR models are used.
+- **CORS on external logo URLs:** When third-party image hosts block CORS, `imageLoader.js` falls back to the public proxy `https://api.allorigins.win/raw?url=...` (8-second timeout). Offline environments or rate-limited proxies may prevent external URL imports; local file uploads continue to work without network access.
+- **Web fonts:** `Be Vietnam Pro` and `JetBrains Mono` load from Google Fonts CDN in `index.html`; offline sessions fall back to system fonts.
+- **Unused dependency:** `file-saver` (`^2.0.5`) is listed in `package.json` but is not currently imported in `src/` (downloads use `Blob` / data URLs with `<a download>` and `navigator.share`).
+- **`localStorage` history scope:** Up to 8 recent entries are saved locally without embedding logo image data (only payload, colors, dot/eye styles, ECC level, margin, and caption frame settings).
+- **Clipboard API requirements:** Pasting or copying PNG images requires a secure context (`https://` or `localhost`) and browser `ClipboardItem` support.
+
+---
+
+## Author
+
+**Nguyen Hoang Dinh** — [@nhdinhdev03](https://github.com/nhdinhdev03)
